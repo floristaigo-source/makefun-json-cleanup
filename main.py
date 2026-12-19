@@ -9,14 +9,11 @@ process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => { input += chunk; });
 process.stdin.on("end", () => {
   const records = input.trim() === "" ? [] : JSON.parse(input);
-  const seen = new Set();
-  const survivors = [];
+  const firstById = new Map();
   for (const record of records) {
-    if (!seen.has(record.id)) {
-      seen.add(record.id);
-      survivors.push(record);
-    }
+    if (!firstById.has(record.id)) firstById.set(record.id, record);
   }
+  const survivors = [...firstById.values()];
   survivors.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   process.stdout.write(JSON.stringify(survivors));
 });
